@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gerador de Termos RN561 — Bradesco</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --border: #dfe2e6;
+    --text: #1c1f24;
+    --muted: #6b7280;
+    --accent: #b3121c;
+    --accent-dark: #8f0e16;
+    --ok: #1a7f37;
+    --err: #b3121c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+  header h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  header p {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 6px;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field:last-child {
+    margin-bottom: 0;
+  }
+  input[type="text"],
+  input[type="file"] {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="text"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  button {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled {
+    background: #c7cad0;
+    cursor: not-allowed;
+  }
+  #log {
+    margin-top: 16px;
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    background: #0f1115;
+    color: #d7dbe0;
+    border-radius: 8px;
+    padding: 14px;
+    max-height: 260px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    display: none;
+  }
+  #log .ok { color: #7ee08b; }
+  #log .err { color: #ff8484; }
+  #log .muted { color: #8a8f98; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gerador de Termos RN561 — Bradesco</h1>
+    <p>
+      Preenche automaticamente o termo de cancelamento (Bradesco Saúde/Dental) para cada beneficiário
+      da planilha e gera um PDF individual por linha, tudo dentro do navegador — nenhum arquivo é
+      enviado para servidor algum.
+    </p>
+  </header>
+
+  <div class="card">
+    <h2>1. Planilha</h2>
+    <div class="field">
+      <label for="planilha">Planilha de beneficiários (.xlsx)</label>
+      <input type="file" id="planilha" accept=".xlsx,.xls" />
+      <div class="hint">
+        Deve conter as colunas Nome, Titularidade, Cartão, Apólice e Certificado (nomes tolerantes a
+        acentuação).
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Dados fixos do termo</h2>
+    <div class="row">
+      <div class="field">
+        <label for="local">Local</label>
+        <input type="text" id="local" value="São Paulo" />
+      </div>
+      <div class="field">
+        <label for="data">Data (por extenso)</label>
+        <input type="text" id="data" />
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="email">E-mail para contato</label>
+        <input type="text" id="email" value="comercial012019@gmail.com" />
+      </div>
+      <div class="field">
+        <label for="telefone">Telefone de contato</label>
+        <input type="text" id="telefone" value="(11) 2501-9444" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Gerar</h2>
+    <button id="gerar">Gerar PDFs (baixar .zip)</button>
+    <div id="log"></div>
+  </div>
+
+  <footer>Processamento 100% local, no seu navegador.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
